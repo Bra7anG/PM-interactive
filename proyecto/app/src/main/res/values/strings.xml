@@ -172,6 +172,10 @@
     <string name="detalle_equipo_guia">Guía: %1$s</string>
     <string name="detalle_equipo_compartes">Compartes servicio con %1$s</string>
 
+    <!-- Tema (claro / oscuro) -->
+    <string name="tema_activar_claro">Activar modo claro</string>
+    <string name="tema_activar_oscuro">Activar modo oscuro</string>
+
     <!-- ============================================== -->
     <!-- COMPONENTE: TARJETA DE SERVICIO DRIVER GUIA-->
     <!-- ============================================== -->

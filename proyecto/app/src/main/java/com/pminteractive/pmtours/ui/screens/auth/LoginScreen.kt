@@ -34,6 +34,7 @@ import com.pminteractive.pmtours.model.operadores.Usuario
 import com.pminteractive.pmtours.network.NetworkMonitor
 import com.pminteractive.pmtours.repository.AppContainer
 import com.pminteractive.pmtours.ui.components.SelectorIdioma // <-- Agregamos el selector aquí también si quieres (opcional)
+import com.pminteractive.pmtours.ui.components.ThemeToggleButton
 import com.pminteractive.pmtours.ui.theme.*
 import com.pminteractive.pmtours.viewmodel.AuthUiState
 import com.pminteractive.pmtours.viewmodel.AuthViewModel
@@ -106,15 +107,19 @@ fun LoginScreen(
     Scaffold(
         containerColor = LinceBackground
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
             Spacer(modifier = Modifier.height(24.dp))
 
             // 1. Logo superior corporativo
@@ -325,6 +330,10 @@ fun LoginScreen(
             SelectorIdioma()
 
             Spacer(modifier = Modifier.height(24.dp))
+            }
+            ThemeToggleButton(
+                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
+            )
         }
     }
 }

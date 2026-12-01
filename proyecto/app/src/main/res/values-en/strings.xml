@@ -173,6 +173,10 @@
     <string name="detalle_equipo_guia">Guide: %1$s</string>
     <string name="detalle_equipo_compartes">You share this service with %1$s</string>
 
+    <!-- Theme (light / dark) -->
+    <string name="tema_activar_claro">Switch to light mode</string>
+    <string name="tema_activar_oscuro">Switch to dark mode</string>
+
     <!-- ============================================== -->
     <!-- COMPONENTE: TARJETA DE SERVICIO DRIVER GUIA -->
     <!-- ============================================== -->

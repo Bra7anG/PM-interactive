@@ -43,6 +43,7 @@ import com.pminteractive.pmtours.model.operadores.Guia
 import com.pminteractive.pmtours.model.operadores.Usuario
 import com.pminteractive.pmtours.ui.components.OperadorBottomBar
 import com.pminteractive.pmtours.ui.components.SelectorIdioma
+import com.pminteractive.pmtours.ui.components.ThemeToggleButton
 import com.pminteractive.pmtours.ui.navigation.Screen
 import com.pminteractive.pmtours.ui.theme.*
 import com.pminteractive.pmtours.viewmodel.ServicioViewModel
@@ -91,6 +92,7 @@ fun PerfilScreen(
 
             // 1. Cabecera con Avatar e Identidad del Trabajador
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -134,6 +136,8 @@ fun PerfilScreen(
                         modifier = Modifier.testTag("perfil_rut")
                     )
                 }
+                Spacer(modifier = Modifier.weight(1f))
+                ThemeToggleButton()
             }
 
             Spacer(modifier = Modifier.height(22.dp))
