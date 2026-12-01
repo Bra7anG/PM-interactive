@@ -2,7 +2,6 @@ package com.pminteractive.pmtours.ui.theme
 
 import android.app.Activity
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -16,29 +15,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-// Esquema de colores basado en la identidad de Proyecto Lince
-private val LinceColorScheme = darkColorScheme(
-    primary = LincePrimary,
-    onPrimary = Color.White,
-    secondary = LincePrimaryPressed,
-    onSecondary = Color.White,
-    background = LinceBackground,
-    onBackground = LinceTextPrimary,
-    surface = LinceSurface,
-    onSurface = LinceTextPrimary,
-    surfaceVariant = LinceSurface,
-    onSurfaceVariant = LinceTextSecondary,
-    outline = LinceSurfaceBorder,
-    error = LinceError,
-    onError = Color.White,
-    errorContainer = LinceErrorContainer,
-    onErrorContainer = LinceError
-)
-
 @Composable
 fun PMTOURSTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Se desactiva el color dinámico para conservar los colores corporativos
+    darkTheme: Boolean = ThemeState.isDark,
+    // Se desactiva el color dinamico para conservar los colores corporativos
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -47,16 +27,49 @@ fun PMTOURSTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        else -> LinceColorScheme
+        darkTheme -> darkColorScheme(
+            primary = LincePrimary,
+            onPrimary = Color.White,
+            secondary = LincePrimaryPressed,
+            onSecondary = Color.White,
+            background = LinceBackground,
+            onBackground = LinceTextPrimary,
+            surface = LinceSurface,
+            onSurface = LinceTextPrimary,
+            surfaceVariant = LinceSurface,
+            onSurfaceVariant = LinceTextSecondary,
+            outline = LinceSurfaceBorder,
+            error = LinceError,
+            onError = Color.White,
+            errorContainer = LinceErrorContainer,
+            onErrorContainer = LinceError
+        )
+        else -> lightColorScheme(
+            primary = LincePrimary,
+            onPrimary = Color.White,
+            secondary = LincePrimaryPressed,
+            onSecondary = Color.White,
+            background = LinceBackground,
+            onBackground = LinceTextPrimary,
+            surface = LinceSurface,
+            onSurface = LinceTextPrimary,
+            surfaceVariant = LinceSurface,
+            onSurfaceVariant = LinceTextSecondary,
+            outline = LinceSurfaceBorder,
+            error = LinceError,
+            onError = Color.White,
+            errorContainer = LinceErrorContainer,
+            onErrorContainer = LinceError
+        )
     }
 
-    // Pinta la barra de estado superior del celular con el azul marino de fondo
+    // Barra de estado acorde al tema (texto claro en oscuro, oscuro en claro)
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
             window.statusBarColor = LinceBackground.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
         }
     }
 

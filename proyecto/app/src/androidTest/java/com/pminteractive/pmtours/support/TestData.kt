@@ -70,7 +70,9 @@ fun servicioPrueba(
     guiaId: String? = null,
     tarifa: Double = 10_000.0,
     tipo: TipoServicio = TipoServicio.TRANSFER,
-    titulo: String = "Servicio de prueba"
+    titulo: String = "Servicio de prueba",
+    lugarPickup: String = "Origen de prueba",
+    lugarDropOff: String = "Destino de prueba"
 ): Servicio = Servicio(
     id = id,
     numeroReserva = "WHFT-$id",
@@ -79,8 +81,8 @@ fun servicioPrueba(
     fecha = fecha,
     horaInicio = horaInicio,
     horaFinEstimada = horaFinEstimada,
-    lugarPickup = "Origen de prueba",
-    lugarDropOff = "Destino de prueba",
+    lugarPickup = lugarPickup,
+    lugarDropOff = lugarDropOff,
     cantidadPasajeros = 2,
     paxTexto = "2+0",
     driverId = driverId,

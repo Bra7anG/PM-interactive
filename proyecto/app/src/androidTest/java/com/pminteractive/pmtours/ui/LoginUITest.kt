@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
 import android.content.Context
 import com.pminteractive.pmtours.MainActivity
+import com.pminteractive.pmtours.repository.AppContainer
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -27,6 +28,8 @@ class LoginUITest {
             .edit()
             .clear()
             .apply()
+        // Limpia tambien la sesion en memoria del repositorio singleton
+        runCatching { AppContainer.authRepository.cerrarSesion() }
     }
 
     private fun esperarFormularioLogin() {

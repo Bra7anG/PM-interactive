@@ -21,15 +21,18 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -44,8 +47,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pminteractive.pmtours.R
+import com.pminteractive.pmtours.model.datosoperativos.Sede
 import com.pminteractive.pmtours.model.servicio.EstadoServicio
+import com.pminteractive.pmtours.repository.AppContainer
+import com.pminteractive.pmtours.ui.components.GeofenceMiniMap
+import com.pminteractive.pmtours.ui.components.rememberUserLocation
 import com.pminteractive.pmtours.ui.theme.*
+import com.pminteractive.pmtours.util.GeoUtils
 import com.pminteractive.pmtours.viewmodel.ServicioViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -102,6 +110,60 @@ fun DetalleServicioScreen(
                 true
             }
         }
+
+        // Usuarios/equipo. Seguro aunque AppContainer no este inicializado (tests de UI).
+        val usuariosEquipo = remember {
+            runCatching { AppContainer.authRepository.obtenerUsuarios() }.getOrDefault(emptyList())
+        }
+        // Sede del operador para contextualizar la geocodificacion
+        val sedeOperador: Sede = remember(usuarioId, usuariosEquipo) {
+            usuariosEquipo.find { it.id == usuarioId }?.sede ?: Sede.SANTIAGO
+        }
+
+        // Punto objetivo activo: pickup para Check-in, dropoff para Check-out
+        val puntoObjetivo: String? = when (servicio.estado) {
+            EstadoServicio.CONFIRMADO -> servicio.lugarPickup
+            EstadoServicio.EN_RUTA -> servicio.lugarDropOff
+            else -> null
+        }
+
+        // Ubicacion GPS real del operador (el permiso se solicita solo en esta pantalla)
+        val ubicacionActual = rememberUserLocation()
+        val userLat = ubicacionActual?.latitude
+        val userLon = ubicacionActual?.longitude
+
+        // Geocodificacion del objetivo con sede + pais (fallback si falla)
+        var targetLatLng by remember(puntoObjetivo, sedeOperador) {
+            mutableStateOf<Pair<Double, Double>?>(null)
+        }
+        LaunchedEffect(puntoObjetivo, sedeOperador) {
+            targetLatLng = if (puntoObjetivo != null) {
+                GeoUtils.geocodificar(context, puntoObjetivo, sedeOperador.nombreCiudad)
+            } else {
+                null
+            }
+        }
+
+        // Distancia real al punto objetivo en metros
+        val distanciaMetros: Float? =
+            if (targetLatLng != null && userLat != null && userLon != null) {
+                GeoUtils.distanciaMetros(
+                    userLat, userLon,
+                    targetLatLng!!.first, targetLatLng!!.second
+                )
+            } else {
+                null
+            }
+
+        // Geocerca: se permite si no hay dato (fallback) o si esta dentro de 150 m
+        val dentroDeGeocerca = distanciaMetros == null || distanciaMetros <= 150.0f
+
+        // Equipo del servicio (conductor / guia) para saber con quien se comparte
+        fun nombreDe(id: String?): String? = id?.let { uid ->
+            usuariosEquipo.find { it.id == uid }?.nombreCompleto ?: uid
+        }
+        val nombreConductor = nombreDe(servicio.driverId)
+        val nombreGuia = nombreDe(servicio.guiaId)
 
         // Traducción de pasajeros conectada a strings.xml
         val paxFullString = stringResource(id = R.string.detalle_pax_full, 0, 0, 0)
@@ -387,6 +449,68 @@ fun DetalleServicioScreen(
                 )
             }
 
+            // Equipo del servicio (con quien compartes el servicio)
+            if (nombreConductor != null || nombreGuia != null) {
+                Spacer(modifier = Modifier.height(20.dp))
+                Text(
+                    text = stringResource(id = R.string.detalle_equipo_titulo),
+                    color = LinceTextSecondary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Surface(
+                    color = LinceSurface,
+                    shape = RoundedCornerShape(14.dp),
+                    border = CardDefaults.outlinedCardBorder().copy(
+                        brush = androidx.compose.ui.graphics.SolidColor(LinceSurfaceBorder)
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("detalle_equipo")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        val etiquetaTu = stringResource(id = R.string.detalle_equipo_tu)
+                        if (nombreConductor != null) {
+                            val esTu = servicio.driverId == usuarioId
+                            Text(
+                                text = stringResource(id = R.string.detalle_equipo_conductor, nombreConductor) +
+                                        if (esTu) " · $etiquetaTu" else "",
+                                color = if (esTu) LinceCyan else LinceTextPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = if (esTu) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        }
+                        if (nombreGuia != null) {
+                            val esTu = servicio.guiaId == usuarioId
+                            Text(
+                                text = stringResource(id = R.string.detalle_equipo_guia, nombreGuia) +
+                                        if (esTu) " · $etiquetaTu" else "",
+                                color = if (esTu) LinceCyan else LinceTextPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = if (esTu) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        }
+                        val companero = when {
+                            servicio.driverId == usuarioId -> nombreGuia
+                            servicio.guiaId == usuarioId -> nombreConductor
+                            else -> null
+                        }
+                        if (companero != null) {
+                            Text(
+                                text = stringResource(id = R.string.detalle_equipo_compartes, companero),
+                                color = LinceCyan,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
+            }
+
             // Indicador de Check-in registrado
             if (servicio.checkIn != null) {
                 Spacer(modifier = Modifier.height(14.dp))
@@ -418,6 +542,114 @@ fun DetalleServicioScreen(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
                         )
+                    }
+                }
+            }
+
+            // 5b. Mini-mapa con geocerca de 150 m (Check-in / Check-out)
+            if (puntoObjetivo != null &&
+                (servicio.estado == EstadoServicio.CONFIRMADO || servicio.estado == EstadoServicio.EN_RUTA)
+            ) {
+                Spacer(modifier = Modifier.height(20.dp))
+                Text(
+                    text = stringResource(id = R.string.detalle_geocerca_titulo),
+                    color = LinceTextSecondary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Surface(
+                    color = LinceSurface,
+                    shape = RoundedCornerShape(16.dp),
+                    border = CardDefaults.outlinedCardBorder().copy(
+                        brush = androidx.compose.ui.graphics.SolidColor(LinceSurfaceBorder)
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("detalle_geocerca")
+                ) {
+                    Column {
+                        if (targetLatLng != null) {
+                            GeofenceMiniMap(
+                                targetLat = targetLatLng!!.first,
+                                targetLon = targetLatLng!!.second,
+                                userLat = userLat,
+                                userLon = userLon,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(170.dp)
+                                    .clip(
+                                        RoundedCornerShape(
+                                            topStart = 16.dp,
+                                            topEnd = 16.dp
+                                        )
+                                    )
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(90.dp)
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(id = R.string.detalle_geocerca_sin_destino),
+                                    color = LinceTextSecondary,
+                                    fontSize = 12.sp,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+
+                        val textoDistancia: String
+                        val colorDistancia: androidx.compose.ui.graphics.Color
+                        when {
+                            distanciaMetros != null && dentroDeGeocerca -> {
+                                textoDistancia = stringResource(
+                                    id = R.string.detalle_geocerca_dentro,
+                                    distanciaMetros.toInt()
+                                )
+                                colorDistancia = LinceSuccessAccent
+                            }
+                            distanciaMetros != null -> {
+                                textoDistancia = stringResource(
+                                    id = R.string.detalle_geocerca_fuera,
+                                    distanciaMetros.toInt()
+                                )
+                                colorDistancia = LincePending
+                            }
+                            targetLatLng == null -> {
+                                textoDistancia = stringResource(id = R.string.detalle_geocerca_sin_destino)
+                                colorDistancia = LinceTextSecondary
+                            }
+                            else -> {
+                                textoDistancia = stringResource(id = R.string.detalle_geocerca_sin_gps)
+                                colorDistancia = LinceTextSecondary
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(9.dp)
+                                    .clip(CircleShape)
+                                    .background(colorDistancia)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = textoDistancia,
+                                color = colorDistancia,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.testTag("detalle_geocerca_texto")
+                            )
+                        }
                     }
                 }
             }
@@ -456,7 +688,14 @@ fun DetalleServicioScreen(
                 EstadoServicio.CONFIRMADO -> {
                     if (esHoy) {
                         Button(
-                            onClick = { viewModel.realizarCheckIn(servicio.id) },
+                            onClick = {
+                                if (userLat != null && userLon != null) {
+                                    viewModel.realizarCheckIn(servicio.id, userLat, userLon)
+                                } else {
+                                    viewModel.realizarCheckIn(servicio.id)
+                                }
+                            },
+                            enabled = dentroDeGeocerca,
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = LinceCyan),
                             modifier = Modifier
@@ -508,7 +747,14 @@ fun DetalleServicioScreen(
 
                 EstadoServicio.EN_RUTA -> {
                     Button(
-                        onClick = { viewModel.realizarCheckOut(servicio.id) },
+                        onClick = {
+                            if (userLat != null && userLon != null) {
+                                viewModel.realizarCheckOut(servicio.id, userLat, userLon)
+                            } else {
+                                viewModel.realizarCheckOut(servicio.id)
+                            }
+                        },
+                        enabled = dentroDeGeocerca,
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = LinceSuccessAccent),
                         modifier = Modifier

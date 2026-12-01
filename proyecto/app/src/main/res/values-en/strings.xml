@@ -161,6 +161,22 @@
     <string name="detalle_estado_finalizado">Service successfully completed</string>
     <string name="detalle_estado_cancelado">Service canceled by dispatch or client (Fare protected)</string>
 
+    <!-- Geofence and service team -->
+    <string name="detalle_geocerca_titulo">Location &amp; geofence</string>
+    <string name="detalle_geocerca_dentro">You are %1$d m from the point. You can register the milestone.</string>
+    <string name="detalle_geocerca_fuera">You are %1$d m away. You must be within 150 m to register.</string>
+    <string name="detalle_geocerca_sin_gps">Getting GPS… please grant location permission.</string>
+    <string name="detalle_geocerca_sin_destino">The point could not be located on the map.</string>
+    <string name="detalle_equipo_titulo">Service team</string>
+    <string name="detalle_equipo_tu">You</string>
+    <string name="detalle_equipo_conductor">Driver: %1$s</string>
+    <string name="detalle_equipo_guia">Guide: %1$s</string>
+    <string name="detalle_equipo_compartes">You share this service with %1$s</string>
+
+    <!-- Theme (light / dark) -->
+    <string name="tema_activar_claro">Switch to light mode</string>
+    <string name="tema_activar_oscuro">Switch to dark mode</string>
+
     <!-- ============================================== -->
     <!-- COMPONENTE: TARJETA DE SERVICIO DRIVER GUIA -->
     <!-- ============================================== -->

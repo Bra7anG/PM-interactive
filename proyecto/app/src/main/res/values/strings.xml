@@ -160,6 +160,22 @@
     <string name="detalle_estado_finalizado">Servicio completado exitosamente</string>
     <string name="detalle_estado_cancelado">Servicio cancelado por coordinación o cliente (Tarifa resguardada)</string>
 
+    <!-- Geocerca y equipo del servicio -->
+    <string name="detalle_geocerca_titulo">Ubicación y geocerca</string>
+    <string name="detalle_geocerca_dentro">Estás a %1$d m del punto. Puedes registrar el hito.</string>
+    <string name="detalle_geocerca_fuera">Estás a %1$d m. Debes estar a menos de 150 m para registrar.</string>
+    <string name="detalle_geocerca_sin_gps">Activando GPS… concede el permiso de ubicación.</string>
+    <string name="detalle_geocerca_sin_destino">No se pudo ubicar el punto en el mapa.</string>
+    <string name="detalle_equipo_titulo">Equipo del servicio</string>
+    <string name="detalle_equipo_tu">Tú</string>
+    <string name="detalle_equipo_conductor">Conductor: %1$s</string>
+    <string name="detalle_equipo_guia">Guía: %1$s</string>
+    <string name="detalle_equipo_compartes">Compartes servicio con %1$s</string>
+
+    <!-- Tema (claro / oscuro) -->
+    <string name="tema_activar_claro">Activar modo claro</string>
+    <string name="tema_activar_oscuro">Activar modo oscuro</string>
+
     <!-- ============================================== -->
     <!-- COMPONENTE: TARJETA DE SERVICIO DRIVER GUIA-->
     <!-- ============================================== -->

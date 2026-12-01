@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import com.pminteractive.pmtours.repository.AppContainer
 import com.pminteractive.pmtours.ui.navigation.AppNavigation
 import com.pminteractive.pmtours.ui.theme.PMTOURSTheme
+import com.pminteractive.pmtours.ui.theme.ThemeState
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -35,6 +36,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         AppContainer.inicializar(this)
+
+        // Carga el tema guardado (oscuro por defecto)
+        ThemeState.isDark = AppContainer.sharedPreferences.getBoolean("tema_oscuro", true)
 
         // 2. Refuerzo de seguridad para Jetpack Compose
         val idiomaGuardado = AppContainer.sharedPreferences.getString("idioma_app", "es") ?: "es"
