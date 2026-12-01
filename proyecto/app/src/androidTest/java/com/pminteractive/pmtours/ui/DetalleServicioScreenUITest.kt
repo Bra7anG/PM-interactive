@@ -1,5 +1,6 @@
 package com.pminteractive.pmtours.ui
 
+import android.Manifest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.platform.app.InstrumentationRegistry
 import com.pminteractive.pmtours.model.servicio.EstadoServicio
 import com.pminteractive.pmtours.model.servicio.Servicio
 import com.pminteractive.pmtours.support.ContenidoTestEspanol
@@ -15,6 +17,7 @@ import com.pminteractive.pmtours.support.RepositorioServiciosFake
 import com.pminteractive.pmtours.support.servicioPrueba
 import com.pminteractive.pmtours.ui.screens.driverGuia.DetalleServicioScreen
 import com.pminteractive.pmtours.viewmodel.ServicioViewModel
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
@@ -23,6 +26,22 @@ class DetalleServicioScreenUITest {
 
     @get:Rule
     val rule = createComposeRule()
+
+    @Before
+    fun otorgarPermisosUbicacion() {
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val pkg = inst.targetContext.packageName
+        runCatching {
+            inst.uiAutomation.grantRuntimePermission(
+                pkg, Manifest.permission.ACCESS_FINE_LOCATION
+            )
+        }
+        runCatching {
+            inst.uiAutomation.grantRuntimePermission(
+                pkg, Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        }
+    }
 
     private fun mostrarServicio(servicio: Servicio, servicioId: String = servicio.id) {
         val repositorio = RepositorioServiciosFake(listOf(servicio))
@@ -69,7 +88,9 @@ class DetalleServicioScreenUITest {
             servicioPrueba(
                 id = "FLUJO",
                 estado = EstadoServicio.ASIGNADO,
-                fecha = LocalDate.now().toString()
+                fecha = LocalDate.now().toString(),
+                lugarPickup = "",
+                lugarDropOff = ""
             )
         )
 

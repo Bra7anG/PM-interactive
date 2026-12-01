@@ -181,7 +181,11 @@ class ServicioViewModel(
         }
     }
 
-    fun realizarCheckIn(servicioId: String) {
+    fun realizarCheckIn(
+        servicioId: String,
+        latitud: Double = -33.3934,
+        longitud: Double = -70.7956
+    ) {
         val servicio = obtenerServicioPorId(servicioId) ?: return
 
         val aTiempo = try {
@@ -198,8 +202,8 @@ class ServicioViewModel(
 
         val hito = RegistroHitoGps(
             timestamp = System.currentTimeMillis(),
-            latitud = -33.3934,
-            longitud = -70.7956,
+            latitud = latitud,
+            longitud = longitud,
             direccionReferencia = servicio.lugarPickup,
             aTiempo = aTiempo
         )
@@ -209,13 +213,17 @@ class ServicioViewModel(
         }
     }
 
-    fun realizarCheckOut(servicioId: String) {
+    fun realizarCheckOut(
+        servicioId: String,
+        latitud: Double = -33.4372,
+        longitud: Double = -70.6506
+    ) {
         val servicio = obtenerServicioPorId(servicioId) ?: return
 
         val hito = RegistroHitoGps(
             timestamp = System.currentTimeMillis(),
-            latitud = -33.4372,
-            longitud = -70.6506,
+            latitud = latitud,
+            longitud = longitud,
             direccionReferencia = servicio.lugarDropOff,
             aTiempo = true
         )
