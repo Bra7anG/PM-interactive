@@ -170,20 +170,21 @@ Proyecto de carácter estrictamente académico. No se utilizan credenciales prod
 
 ## APK release firmada
 
-- **Archivo:** `PMTours-1.0.3.apk`
+- **Archivo:** `PMTours-1.0.4.apk`
 - **Paquete:** `com.pminteractive.pmtours`
-- **Version:** `1.0.3` (`versionCode` 3)
+- **Version:** `1.0.4` (`versionCode` 4)
 - **Android minimo:** 8.0 (API 26)
 - **Firma:** APK Signature Scheme v2 + v3
-- **SHA-256:** `2f62d917b224176680ae186254b028bf0d405b3a896fb25aa1f3881424c54a9e`
+- **SHA-256:** `852cafe8083427f985ebb7bd67e9f0c262b11cf09b95794e5cdfd65215b31209`
+- **Incluye:** mini mapa de geocerca (osmdroid + GPS) y modo claro/oscuro.
 
 ### Instalacion en el telefono
 
-1. Descarga `PMTours-1.0.3.apk` desde la release de GitHub o desde el enlace entregado en AVA.
+1. Descarga `PMTours-1.0.4.apk` desde la release de GitHub o desde el enlace entregado en AVA.
 2. En el telefono, abre **Ajustes > Seguridad > Instalar apps desconocidas** y permite la instalacion para la app desde la que descargaste el APK (Chrome, Archivos, etc.).
 3. Abre el APK y presiona **Instalar**.
 4. Abre **PM TOURS** desde el lanzador.
-5. Verifica la version en **Ajustes > Apps > PM TOURS > Informacion de la app** (debe decir `1.0.3`).
+5. Verifica la version en **Ajustes > Apps > PM TOURS > Informacion de la app** (debe decir `1.0.4`).
 
 ### Como se genero
 
